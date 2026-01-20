@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AcademicExchange</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-charcoal: #2C3E50;
+            --warm-ivory: #FDF6E3;
+            --sage-green: #7D8471;
+            --muted-gold: #B8860B;
+            --soft-blue: #5D737E;
+            --warm-gray: #8B8680;
+            --cream-white: #FFFEF7;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--warm-ivory) 0%, #F8F4E9 100%);
+            color: var(--deep-charcoal);
+            line-height: 1.6;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(125, 132, 113, 0.1) 0%, rgba(93, 115, 126, 0.1) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('resources/hero-dashboard.jpg') center/cover;
+            opacity: 0.2;
+            z-index: -1;
+        }
+        
+        .btn-primary {
+            background: var(--sage-green);
+            color: var(--cream-white);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            background: #6B7561;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(125, 132, 113, 0.3);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--sage-green);
+            border: 2px solid var(--sage-green);
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--sage-green);
+            color: var(--cream-white);
+        }
+        
+        .nav-link {
+            position: relative;
+            color: var(--deep-charcoal);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--sage-green);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--sage-green);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        
+        .nav-link:hover::after {
+            width: 80%;
+        }
+        
+        .dashboard-card {
+            background: var(--cream-white);
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(44, 62, 80, 0.15);
+        }
+        
+        .stat-card {
+            background: var(--cream-white);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(44, 62, 80, 0.15);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--sage-green);
+            margin-bottom: 8px;
+        }
+        
+        .sidebar {
+            background: var(--cream-white);
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.1);
+            padding: 24px;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 4px;
+        }
+        
+        .sidebar-item:hover {
+            background: rgba(125, 132, 113, 0.1);
+        }
+        
+        .sidebar-item.active {
+            background: var(--sage-green);
+            color: var(--cream-white);
+        }
+        
+        .sidebar-item.active svg {
+            color: var(--cream-white);
+        }
+        
+        .project-row {
+            background: var(--cream-white);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .project-row:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(44, 62, 80, 0.15);
+        }
+        
+        .chart-container {
+            background: var(--cream-white);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.1);
+            height: 400px;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--warm-gray);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--sage-green);
+            background: rgba(125, 132, 113, 0.05);
+        }
+        
+        .upload-area.dragover {
+            border-color: var(--sage-green);
+            background: rgba(125, 132, 113, 0.1);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: var(--cream-white);
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.15);
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.visible {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        
+        .notification.success {
+            border-left: 4px solid #10b981;
+        }
+        
+        .notification.error {
+            border-left: 4px solid #ef4444;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .progress-bar {
+            background: #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 8px;
+        }
+        
+        .progress-fill {
+            background: var(--sage-green);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-completed { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .badge-pending { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .badge-processing { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .badge-cancelled { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        
+        .rating-stars {
+            color: var(--muted-gold);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="bg-white/90 backdrop-blur-sm fixed w-full top-0 z-50 border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="text-2xl font-bold" style="color: var(--sage-green);">
+                        AcademicExchange
+                    </div>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="index.html" class="nav-link">Browse</a>
+                        <a href="#" class="nav-link">Categories</a>
+                        <a href="#" class="nav-link">How It Works</a>
+                        <a href="#" class="nav-link">About</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="btn-secondary">Sign Out</button>
+                    <div class="w-8 h-8 bg-gray-300 rounded-full"></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Header -->
+    <section class="hero-bg pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 fade-in" style="color: var(--deep-charcoal);">
+                    Welcome back, Alex!
+                </h1>
+                <p class="text-xl text-gray-600 fade-in stagger-delay-1">
+                    Manage your projects, track sales, and discover new opportunities
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Content -->
+    <section class="py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <!-- Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="sidebar">
+                        <h3 class="text-lg font-semibold mb-6" style="color: var(--deep-charcoal);">Dashboard</h3>
+                        
+                        <div class="sidebar-item active" data-tab="overview">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 21l-4-4 4-4"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21l4-4-4-4"></path>
+                            </svg>
+                            Overview
+                        </div>
+                        
+                        <div class="sidebar-item" data-tab="purchases">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                            </svg>
+                            My Purchases
+                        </div>
+                        
+                        <div class="sidebar-item" data-tab="downloads">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-4-4m4 4l4-4m-4-8a8 8 0 100 16 8 8 0 000-16z"></path>
+                            </svg>
+                            Downloads
+                        </div>
+                        
+                        <div class="sidebar-item" data-tab="favorites">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                            Favorites
+                        </div>
+                        
+                        <div class="sidebar-item" data-tab="analytics">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            Analytics
+                        </div>
+                        
+                        <div class="sidebar-item" data-tab="upload">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                            Upload Project
+                        </div>
+                        
+                        <div class="sidebar-item" data-tab="sales">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                            Sales
+                        </div>
+                        
+                        <div class="sidebar-item" data-tab="settings">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            Settings
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Main Content -->
+                <div class="lg:col-span-3">
+                    <!-- Overview Tab -->
+                    <div class="tab-content active" id="overview">
+                        <!-- Stats Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                            <div class="stat-card fade-in">
+                                <div class="stat-number">12</div>
+                                <div class="text-gray-600 font-medium">Projects Purchased</div>
+                            </div>
+                            <div class="stat-card fade-in stagger-delay-1">
+                                <div class="stat-number">8</div>
+                                <div class="text-gray-600 font-medium">Downloads Available</div>
+                            </div>
+                            <div class="stat-card fade-in stagger-delay-2">
+                                <div class="stat-number">$1,247</div>
+                                <div class="text-gray-600 font-medium">Total Spent</div>
+                            </div>
+                            <div class="stat-card fade-in stagger-delay-3">
+                                <div class="stat-number">4.9</div>
+                                <div class="text-gray-600 font-medium">Average Rating</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Activity -->
+                        <div class="dashboard-card p-6 mb-8 fade-in">
+                            <h3 class="text-xl font-semibold mb-6" style="color: var(--deep-charcoal);">Recent Activity</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 bg-sage-green rounded-full flex items-center justify-center text-white font-bold mr-4">
+                                            ML
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold">Machine Learning Sentiment Analysis</div>
+                                            <div class="text-sm text-gray-600">Purchased 2 days ago</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-semibold text-sage-green">$149</div>
+                                        <div class="text-sm text-gray-600">Downloaded</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 bg-soft-blue rounded-full flex items-center justify-center text-white font-bold mr-4">
+                                            IoT
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold">IoT Smart Home System</div>
+                                            <div class="text-sm text-gray-600">Reviewed 1 week ago</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="rating-stars text-sm">★★★★★</div>
+                                        <div class="text-sm text-gray-600">5.0 rating</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 bg-muted-gold rounded-full flex items-center justify-center text-white font-bold mr-4">
+                                            CV
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold">Computer Vision Project</div>
+                                            <div class="text-sm text-gray-600">Added to favorites 2 weeks ago</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-semibold text-sage-green">$219</div>
+                                        <div class="text-sm text-gray-600">Wishlist</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Actions -->
+                        <div class="dashboard-card p-6 fade-in">
+                            <h3 class="text-xl font-semibold mb-6" style="color: var(--deep-charcoal);">Quick Actions</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <button class="btn-primary" onclick="showNotification('Feature coming soon!', 'info')">
+                                    <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                    </svg>
+                                    Browse New Projects
+                                </button>
+                                <button class="btn-secondary" onclick="showNotification('Feature coming soon!', 'info')">
+                                    <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                    </svg>
+                                    Upload Project
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Purchases Tab -->
+                    <div class="tab-content" id="purchases">
+                        <div class="dashboard-card p-6 fade-in">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="text-xl font-semibold" style="color: var(--deep-charcoal);">My Purchases</h3>
+                                <div class="flex gap-2">
+                                    <button class="btn-secondary text-sm">Filter</button>
+                                    <button class="btn-secondary text-sm">Sort</button>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="project-row">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <img src="https://kimi-web-img.moonshot.cn/img/edrawcloudpublicus.s3.amazonaws.com/13266ffc7af292463b76631998979cd168efe48f.png" alt="ML Project" class="w-16 h-16 object-cover rounded-lg mr-4">
+                                            <div>
+                                                <h4 class="font-semibold">Machine Learning Sentiment Analysis Tool</h4>
+                                                <p class="text-sm text-gray-600">Dr. Sarah Chen • Computer Science</p>
+                                                <div class="flex items-center mt-2">
+                                                    <div class="rating-stars text-sm">★★★★★</div>
+                                                    <span class="text-sm text-gray-600 ml-2">4.8 (23 reviews)</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="font-semibold text-sage-green">$149</div>
+                                            <div class="text-sm text-gray-600 mb-2">Purchased 2 days ago</div>
+                                            <div class="flex gap-2">
+                                                <button class="btn-primary text-sm py-1 px-3" onclick="downloadProject(1)">Download</button>
+                                                <button class="btn-secondary text-sm py-1 px-3" onclick="viewProject(1)">View</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="project-row">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <img src="https://kimi-web-img.moonshot.cn/img/i2.wp.com/83784d916552afcdb2e69ac542e3733a349da752.png" alt="IoT Project" class="w-16 h-16 object-cover rounded-lg mr-4">
+                                            <div>
+                                                <h4 class="font-semibold">IoT Smart Home Automation System</h4>
+                                                <p class="text-sm text-gray-600">Marcus Johnson • Electronic Engineering</p>
+                                                <div class="flex items-center mt-2">
+                                                    <div class="rating-stars text-sm">★★★★★</div>
+                                                    <span class="text-sm text-gray-600 ml-2">4.9 (31 reviews)</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="font-semibold text-sage-green">$199</div>
+                                            <div class="text-sm text-gray-600 mb-2">Purchased 1 week ago</div>
+                                            <div class="flex gap-2">
+                                                <button class="btn-primary text-sm py-1 px-3" onclick="downloadProject(2)">Download</button>
+                                                <button class="btn-secondary text-sm py-1 px-3" onclick="viewProject(2)">View</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="project-row">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <img src="https://kimi-web-img.moonshot.cn/img/cdn.cadcrowd.com/d3cda930482075a0e2631227c98744dd9bfa5f8f.jpg" alt="CAD Project" class="w-16 h-16 object-cover rounded-lg mr-4">
+                                            <div>
+                                                <h4 class="font-semibold">3D Printed Prosthetic Limb Design</h4>
+                                                <p class="text-sm text-gray-600">Engineering Team Alpha • Mechanical Engineering</p>
+                                                <div class="flex items-center mt-2">
+                                                    <div class="rating-stars text-sm">★★★★☆</div>
+                                                    <span class="text-sm text-gray-600 ml-2">4.7 (18 reviews)</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="font-semibold text-sage-green">$249</div>
+                                            <div class="text-sm text-gray-600 mb-2">Purchased 2 weeks ago</div>
+                                            <div class="flex gap-2">
+                                                <button class="btn-primary text-sm py-1 px-3" onclick="downloadProject(3)">Download</button>
+                                                <button class="btn-secondary text-sm py-1 px-3" onclick="viewProject(3)">View</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Analytics Tab -->
+                    <div class="tab-content" id="analytics">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                            <div class="chart-container fade-in">
+                                <h3 class="text-lg font-semibold mb-4" style="color: var(--deep-charcoal);">Purchase History</h3>
+                                <div id="purchase-chart" style="height: 300px;"></div>
+                            </div>
+                            
+                            <div class="chart-container fade-in">
+                                <h3 class="text-lg font-semibold mb-4" style="color: var(--deep-charcoal);">Spending by Category</h3>
+                                <div id="category-chart" style="height: 300px;"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-card p-6 fade-in">
+                            <h3 class="text-xl font-semibold mb-6" style="color: var(--deep-charcoal);">Monthly Summary</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sage-green mb-2">$487</div>
+                                    <div class="text-gray-600">This Month</div>
+                                    <div class="text-sm text-green-600">+23% from last month</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sage-green mb-2">4</div>
+                                    <div class="text-gray-600">Projects Purchased</div>
+                                    <div class="text-sm text-blue-600">Average 2 per month</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sage-green mb-2">98%</n                                    <div class="text-gray-600">Satisfaction Rate</div>
+                                    <div class="text-sm text-green-600">Based on reviews</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Upload Tab -->
+                    <div class="tab-content" id="upload">
+                        <div class="dashboard-card p-6 fade-in">
+                            <h3 class="text-xl font-semibold mb-6" style="color: var(--deep-charcoal);">Upload New Project</h3>
+                            
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                <div>
+                                    <div class="upload-area" id="upload-area">
+                                        <svg class="w-12 h-12 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                        </svg>
+                                        <h4 class="text-lg font-semibold mb-2">Drop files here or click to upload</h4>
+                                        <p class="text-gray-600 mb-4">Support for ZIP, PDF, DOC, images, and code files</p>
+                                        <button class="btn-primary" onclick="selectFiles()">Choose Files</button>
+                                        <input type="file" id="file-input" multiple accept=".zip,.pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.py,.js,.java,.cpp,.c,.h" style="display: none;">
+                                    </div>
+                                    
+                                    <div id="file-list" class="mt-6"></div>
+                                </div>
+                                
+                                <div>
+                                    <form id="upload-form">
+                                        <div class="mb-4">
+                                            <label class="block text-sm font-medium mb-2">Project Title</label>
+                                            <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="Enter project title">
+                                        </div>
+                                        
+                                        <div class="mb-4">
+                                            <label class="block text-sm font-medium mb-2">Category</label>
+                                            <select class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                                                <option>Computer Science</option>
+                                                <option>Electronic Engineering</option>
+                                                <option>Mechanical Engineering</option>
+                                                <option>Business Administration</option>
+                                                <option>Other</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="mb-4">
+                                            <label class="block text-sm font-medium mb-2">Description</label>
+                                            <textarea class="w-full border border-gray-300 rounded-lg px-3 py-2 h-24" placeholder="Describe your project in detail"></textarea>
+                                        </div>
+                                        
+                                        <div class="mb-4">
+                                            <label class="block text-sm font-medium mb-2">Price</label>
+                                            <input type="number" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="0.00" step="0.01">
+                                        </div>
+                                        
+                                        <div class="mb-6">
+                                            <label class="block text-sm font-medium mb-2">Tags</label>
+                                            <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="machine learning, python, nlp (comma separated)">
+                                        </div>
+                                        
+                                        <button type="submit" class="btn-primary w-full">Upload Project</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <div class="flex items-center">
+            <div class="flex-shrink-0">
+                <svg class="w-6 h-6" id="notification-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm font-medium" id="notification-text">Notification message</p>
+            </div>
+            <div class="ml-auto pl-3">
+                <button class="text-gray-400 hover:text-gray-600" onclick="hideNotification()">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="text-2xl font-bold mb-4">AcademicExchange</div>
+                <p class="text-gray-400 mb-8">Empowering academic excellence through knowledge sharing</p>
+                <div class="text-gray-500 text-sm">
+                    © 2024 AcademicExchange. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+        });
+
+        function initializeDashboard() {
+            // Initialize scroll animations
+            initializeScrollAnimations();
+            
+            // Initialize sidebar navigation
+            initializeSidebarNavigation();
+            
+            // Initialize charts
+            initializeCharts();
+            
+            // Initialize file upload
+            initializeFileUpload();
+            
+            console.log('Dashboard initialized successfully');
+        }
+
+        // Scroll animations
+        function initializeScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.fade-in').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // Sidebar navigation
+        function initializeSidebarNavigation() {
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    // Remove active class from all items
+                    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                    
+                    // Add active class to clicked item
+                    this.classList.add('active');
+                    
+                    // Show corresponding tab content
+                    const tabId = this.getAttribute('data-tab');
+                    showTab(tabId);
+                });
+            });
+        }
+
+        function showTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+            
+            // Animate tab content
+            anime({
+                targets: `#${tabId}`,
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 600,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Purchase History Chart
+            const purchaseChart = echarts.init(document.getElementById('purchase-chart'));
+            const purchaseOption = {
+                tooltip: {
+                    trigger: 'axis'
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
+                },
+                yAxis: {
+                    type: 'value'
+                },
+                series: [{
+                    data: [120, 200, 150, 80, 70, 110],
+                    type: 'line',
+                    smooth: true,
+                    itemStyle: {
+                        color: '#7D8471'
+                    },
+                    areaStyle: {
+                        color: 'rgba(125, 132, 113, 0.1)'
+                    }
+                }]
+            };
+            purchaseChart.setOption(purchaseOption);
+
+            // Category Chart
+            const categoryChart = echarts.init(document.getElementById('category-chart'));
+            const categoryOption = {
+                tooltip: {
+                    trigger: 'item'
+                },
+                series: [{
+                    type: 'pie',
+                    radius: '70%',
+                    data: [
+                        { value: 435, name: 'Computer Science' },
+                        { value: 310, name: 'Engineering' },
+                        { value: 234, name: 'Business' },
+                        { value: 135, name: 'Other' }
+                    ],
+                    itemStyle: {
+                        color: function(params) {
+                            const colors = ['#7D8471', '#5D737E', '#B8860B', '#8B8680'];
+                            return colors[params.dataIndex];
+                        }
+                    }
+                }]
+            };
+            categoryChart.setOption(categoryOption);
+
+            // Make charts responsive
+            window.addEventListener('resize', function() {
+                purchaseChart.resize();
+                categoryChart.resize();
+            });
+        }
+
+        // File upload functionality
+        function initializeFileUpload() {
+            const uploadArea = document.getElementById('upload-area');
+            const fileInput = document.getElementById('file-input');
+            
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                handleFiles(files);
+            });
+            
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+            });
+        }
+
+        function selectFiles() {
+            document.getElementById('file-input').click();
+        }
+
+        function handleFiles(files) {
+            const fileList = document.getElementById('file-list');
+            fileList.innerHTML = '';
+            
+            Array.from(files).forEach(file => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-lg mb-2';
+                fileItem.innerHTML = `
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 mr-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <div>
+                            <div class="font-medium">${file.name}</div>
+                            <div class="text-sm text-gray-600">${formatFileSize(file.size)}</div>
+                        </div>
+                    </div>
+                    <button class="text-red-500 hover:text-red-700" onclick="this.parentElement.remove()">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                `;
+                fileList.appendChild(fileItem);
+            });
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Project actions
+        function downloadProject(projectId) {
+            showNotification('Download started! Check your downloads folder.', 'success');
+        }
+
+        function viewProject(projectId) {
+            window.location.href = 'project-detail.html';
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            const notificationIcon = document.getElementById('notification-icon');
+            
+            notificationText.textContent = message;
+            
+            // Set icon based on type
+            if (type === 'success') {
+                notificationIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>';
+                notification.className = 'notification success';
+            } else if (type === 'error') {
+                notificationIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>';
+                notification.className = 'notification error';
+            } else {
+                notificationIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>';
+                notification.className = 'notification';
+            }
+            
+            notification.classList.add('visible');
+            
+            setTimeout(() => {
+                hideNotification();
+            }, 5000);
+        }
+
+        function hideNotification() {
+            document.getElementById('notification').classList.remove('visible');
+        }
+
+        // Form submission
+        document.getElementById('upload-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showNotification('Project uploaded successfully!', 'success');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Details - AcademicExchange</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-charcoal: #2C3E50;
+            --warm-ivory: #FDF6E3;
+            --sage-green: #7D8471;
+            --muted-gold: #B8860B;
+            --soft-blue: #5D737E;
+            --warm-gray: #8B8680;
+            --cream-white: #FFFEF7;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--warm-ivory) 0%, #F8F4E9 100%);
+            color: var(--deep-charcoal);
+            line-height: 1.6;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(125, 132, 113, 0.1) 0%, rgba(93, 115, 126, 0.1) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('resources/hero-detail.jpg') center/cover;
+            opacity: 0.2;
+            z-index: -1;
+        }
+        
+        .btn-primary {
+            background: var(--sage-green);
+            color: var(--cream-white);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            background: #6B7561;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(125, 132, 113, 0.3);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--sage-green);
+            border: 2px solid var(--sage-green);
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--sage-green);
+            color: var(--cream-white);
+        }
+        
+        .nav-link {
+            position: relative;
+            color: var(--deep-charcoal);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--sage-green);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--sage-green);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        
+        .nav-link:hover::after {
+            width: 80%;
+        }
+        
+        .project-preview {
+            background: var(--cream-white);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(44, 62, 80, 0.1);
+            overflow: hidden;
+        }
+        
+        .tab-button {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            color: var(--warm-gray);
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button.active {
+            color: var(--sage-green);
+            border-bottom-color: var(--sage-green);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 24px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .code-viewer {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+        
+        .schematic-viewer {
+            background: var(--cream-white);
+            border: 2px solid var(--warm-gray);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .document-viewer {
+            background: var(--cream-white);
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.1);
+        }
+        
+        .rating-stars {
+            color: var(--muted-gold);
+        }
+        
+        .price-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--sage-green);
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+        }
+        
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-list li::before {
+            content: '✓';
+            color: var(--sage-green);
+            font-weight: bold;
+            margin-right: 12px;
+        }
+        
+        .review-card {
+            background: var(--cream-white);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.1);
+            margin-bottom: 16px;
+        }
+        
+        .chat-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            height: 400px;
+            background: var(--cream-white);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(44, 62, 80, 0.15);
+            transform: translateY(100%);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .chat-container.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .chat-header {
+            background: var(--sage-green);
+            color: white;
+            padding: 16px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+        
+        .chat-body {
+            height: 300px;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        
+        .chat-input {
+            border: none;
+            border-top: 1px solid #e5e7eb;
+            padding: 12px;
+            width: 100%;
+            border-radius: 0 0 12px 12px;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+        
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        
+        .breadcrumb a {
+            color: var(--soft-blue);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+        
+        .breadcrumb .separator {
+            color: var(--warm-gray);
+        }
+        
+        .seller-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .purchase-options {
+            background: var(--cream-white);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.1);
+        }
+        
+        .option-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option-card:hover {
+            border-color: var(--sage-green);
+        }
+        
+        .option-card.selected {
+            border-color: var(--sage-green);
+            background: rgba(125, 132, 113, 0.05);
+        }
+        
+        .related-project {
+            background: var(--cream-white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .related-project:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(44, 62, 80, 0.15);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="bg-white/90 backdrop-blur-sm fixed w-full top-0 z-50 border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="text-2xl font-bold" style="color: var(--sage-green);">
+                        AcademicExchange
+                    </div>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="index.html" class="nav-link">Browse</a>
+                        <a href="#" class="nav-link">Categories</a>
+                        <a href="#" class="nav-link">How It Works</a>
+                        <a href="#" class="nav-link">About</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="btn-secondary">Sign In</button>
+                    <button class="btn-primary">Get Started</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Project Header -->
+    <section class="hero-bg pt-24 pb-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Breadcrumb -->
+            <div class="breadcrumb fade-in">
+                <a href="index.html">Home</a>
+                <span class="separator">/</span>
+                <a href="index.html">Projects</a>
+                <span class="separator">/</span>
+                <span>Machine Learning Sentiment Analysis Tool</span>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+                    <div class="flex items-center gap-4 mb-4 fade-in">
+                        <span class="discipline-badge cs-badge">Computer Science</span>
+                        <div class="seller-badge">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg>
+                            Verified Seller
+                        </div>
+                    </div>
+                    
+                    <h1 class="text-4xl md:text-5xl font-bold mb-6 fade-in" style="color: var(--deep-charcoal);">
+                        Machine Learning Sentiment Analysis Tool
+                    </h1>
+                    
+                    <p class="text-xl text-gray-600 mb-8 fade-in">
+                        Complete sentiment analysis system with natural language processing, real-time data processing, and comprehensive reporting dashboard.
+                    </p>
+                    
+                    <div class="flex items-center gap-6 mb-8 fade-in">
+                        <div class="flex items-center gap-2">
+                            <div class="rating-stars text-xl">★★★★★</div>
+                            <span class="text-gray-600">4.8 (23 reviews)</span>
+                        </div>
+                        <div class="text-gray-600">•</div>
+                        <div class="text-gray-600">127 downloads</div>
+                        <div class="text-gray-600">•</div>
+                        <div class="text-gray-600">Last updated: 2 weeks ago</div>
+                    </div>
+                    
+                    <div class="flex items-center gap-4 mb-8 fade-in">
+                        <div class="w-12 h-12 bg-gray-300 rounded-full"></div>
+                        <div>
+                            <div class="font-semibold">Dr. Sarah Chen</div>
+                            <div class="text-gray-600">PhD in Computer Science • Stanford University</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="fade-in">
+                    <div class="purchase-options">
+                        <div class="price-display mb-6">$149</div>
+                        
+                        <div class="space-y-4 mb-6">
+                            <div class="option-card selected" data-option="full">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <div class="font-semibold">Complete Project</div>
+                                        <div class="text-sm text-gray-600">All files, documentation, and source code</div>
+                                    </div>
+                                    <div class="font-bold">$149</div>
+                                </div>
+                            </div>
+                            
+                            <div class="option-card" data-option="code">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <div class="font-semibold">Source Code Only</div>
+                                        <div class="text-sm text-gray-600">Python scripts and Jupyter notebooks</div>
+                                    </div>
+                                    <div class="font-bold">$89</div>
+                                </div>
+                            </div>
+                            
+                            <div class="option-card" data-option="docs">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <div class="font-semibold">Documentation Only</div>
+                                        <div class="text-sm text-gray-600">Thesis, reports, and user guides</div>
+                                    </div>
+                                    <div class="font-bold">$59</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <button class="btn-primary w-full text-lg py-4" onclick="purchaseProject()">
+                                <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                                Purchase Project
+                            </button>
+                            <button class="btn-secondary w-full" onclick="addToCart()">
+                                <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 11-4 0v-6m4 0V9a2 2 0 10-4 0v4.01"></path>
+                                </svg>
+                                Add to Cart
+                            </button>
+                        </div>
+                        
+                        <div class="mt-6 text-center">
+                            <button class="text-sage-green hover:underline" onclick="openChat()">
+                                <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-3.582 8-8 8a8.955 8.955 0 01-2.1-.25 6.001 6.001 0 00-11.8 0A8.955 8.955 0 013 20a8.955 8.955 0 01-2.1-.25 6.001 6.001 0 00-11.8 0A8.955 8.955 0 013 20a8.955 8.955 0 01-2.1-.25 6.001 6.001 0 00-11.8 0A8.955 8.955 0 013 20a9 9 0 01-9-9c0-4.418 3.582-8 8-8h.01"></path>
+                                </svg>
+                                Contact Seller
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Preview -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="project-preview fade-in">
+                <div class="border-b border-gray-200">
+                    <div class="flex overflow-x-auto">
+                        <button class="tab-button active" data-tab="overview">Overview</button>
+                        <button class="tab-button" data-tab="code">Source Code</button>
+                        <button class="tab-button" data-tab="documentation">Documentation</button>
+                        <button class="tab-button" data-tab="demo">Live Demo</button>
+                        <button class="tab-button" data-tab="reviews">Reviews</button>
+                    </div>
+                </div>
+                
+                <div class="tab-content active" id="overview">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-4" style="color: var(--deep-charcoal);">Project Overview</h3>
+                            <p class="text-gray-600 mb-6">
+                                This comprehensive sentiment analysis tool leverages advanced machine learning techniques to analyze text data and determine sentiment polarity. The system includes real-time data processing, multiple ML models, and an intuitive web interface for data visualization.
+                            </p>
+                            
+                            <h4 class="text-lg font-semibold mb-3" style="color: var(--deep-charcoal);">Key Features</h4>
+                            <ul class="feature-list">
+                                <li>Real-time sentiment analysis with 95% accuracy</li>
+                                <li>Support for multiple data sources (Twitter, Reddit, CSV)</li>
+                                <li>Interactive dashboard with data visualization</li>
+                                <li>Multiple ML models (Naive Bayes, SVM, Neural Networks)</li>
+                                <li>RESTful API for integration</li>
+                                <li>Comprehensive documentation and user guide</li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-lg font-semibold mb-3" style="color: var(--deep-charcoal);">Technical Specifications</h4>
+                            <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                                <div class="grid grid-cols-2 gap-4 text-sm">
+                                    <div><strong>Language:</strong> Python 3.8+</div>
+                                    <div><strong>Framework:</strong> Flask/Django</div>
+                                    <div><strong>Database:</strong> PostgreSQL</div>
+                                    <div><strong>ML Library:</strong> scikit-learn</div>
+                                    <div><strong>Frontend:</strong> React.js</div>
+                                    <div><strong>Deployment:</strong> Docker</div>
+                                </div>
+                            </div>
+                            
+                            <h4 class="text-lg font-semibold mb-3" style="color: var(--deep-charcoal);">What's Included</h4>
+                            <ul class="feature-list">
+                                <li>Complete source code (Python, JavaScript)</li>
+                                <li>Comprehensive thesis document (80+ pages)</li>
+                                <li>Installation and setup guide</li>
+                                <li>API documentation</li>
+                                <li>Sample datasets for testing</li>
+                                <li>Video demonstration</li>
+                                <li>6 months of technical support</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="code">
+                    <div class="code-viewer">
+                        <pre><code># Sentiment Analysis Model
+import pandas as pd
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score, classification_report
+
+class SentimentAnalyzer:
+    def __init__(self):
+        self.vectorizer = TfidfVectorizer(max_features=5000, stop_words='english')
+        self.model = MultinomialNB()
+        
+    def preprocess_text(self, text):
+        # Text preprocessing logic
+        text = text.lower()
+        text = re.sub(r'[^a-zA-Z0-9\s]', '', text)
+        return text
+        
+    def train(self, X_train, y_train):
+        X_train_processed = [self.preprocess_text(text) for text in X_train]
+        X_train_vectorized = self.vectorizer.fit_transform(X_train_processed)
+        self.model.fit(X_train_vectorized, y_train)
+        
+    def predict(self, text):
+        text_processed = self.preprocess_text(text)
+        text_vectorized = self.vectorizer.transform([text_processed])
+        prediction = self.model.predict(text_vectorized)
+        probability = self.model.predict_proba(text_vectorized)
+        return prediction[0], probability[0]</code></pre>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="documentation">
+                    <div class="document-viewer">
+                        <h3 class="text-2xl font-bold mb-4" style="color: var(--deep-charcoal);">Documentation Preview</h3>
+                        
+                        <div class="mb-6">
+                            <h4 class="text-lg font-semibold mb-2">Abstract</h4>
+                            <p class="text-gray-600 mb-4">
+                                Sentiment analysis has become a crucial tool in understanding public opinion and customer feedback. This project presents a comprehensive machine learning-based sentiment analysis system capable of processing text data from multiple sources with high accuracy.
+                            </p>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="text-lg font-semibold mb-2">Table of Contents</h4>
+                            <div class="grid grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <p>1. Introduction</p>
+                                    <p>2. Literature Review</p>
+                                    <p>3. Methodology</p>
+                                    <p>4. System Architecture</p>
+                                    <p>5. Implementation</p>
+                                </div>
+                                <div>
+                                    <p>6. Testing & Evaluation</p>
+                                    <p>7. Results & Analysis</p>
+                                    <p>8. Conclusion</p>
+                                    <p>9. References</p>
+                                    <p>10. Appendices</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn-primary" onclick="downloadDocumentation()">
+                            <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-4-4m4 4l4-4m-4-8a8 8 0 100 16 8 8 0 000-16z"></path>
+                            </svg>
+                            Download Full Documentation
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="demo">
+                    <div class="text-center py-12">
+                        <div class="w-24 h-24 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
+                            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293H15M9 10V9a2 2 0 012-2h2a2 2 0 012 2v1M9 10v5a2 2 0 002 2h2a2 2 0 002-2v-5"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4" style="color: var(--deep-charcoal);">Live Demo Available</h3>
+                        <p class="text-gray-600 mb-6">
+                            Experience the full functionality of this sentiment analysis tool with our interactive demo. Test different text inputs, explore the dashboard, and see the results in real-time.
+                        </p>
+                        <button class="btn-primary" onclick="openDemo()">
+                            <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293H15M9 10V9a2 2 0 012-2h2a2 2 0 012 2v1M9 10v5a2 2 0 002 2h2a2 2 0 002-2v-5"></path>
+                            </svg>
+                            Launch Live Demo
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="reviews">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-6" style="color: var(--deep-charcoal);">Customer Reviews</h3>
+                            
+                            <div class="review-card">
+                                <div class="flex items-center mb-3">
+                                    <div class="w-10 h-10 bg-gray-300 rounded-full mr-3"></div>
+                                    <div>
+                                        <div class="font-semibold">Alex Johnson</div>
+                                        <div class="rating-stars text-sm">★★★★★</div>
+                                    </div>
+                                </div>
+                                <p class="text-gray-600 mb-2">
+                                    "Excellent project! The code is well-documented and easy to understand. Saved me weeks of development time."
+                                </p>
+                                <div class="text-sm text-gray-500">Purchased 1 month ago</div>
+                            </div>
+                            
+                            <div class="review-card">
+                                <div class="flex items-center mb-3">
+                                    <div class="w-10 h-10 bg-gray-300 rounded-full mr-3"></div>
+                                    <div>
+                                        <div class="font-semibold">Maria Garcia</div>
+                                        <div class="rating-stars text-sm">★★★★★</div>
+                                    </div>
+                                </div>
+                                <p class="text-gray-600 mb-2">
+                                    "The documentation is comprehensive and the results are impressive. Highly recommended for anyone working on sentiment analysis."
+                                </p>
+                                <div class="text-sm text-gray-500">Purchased 2 weeks ago</div>
+                            </div>
+                            
+                            <div class="review-card">
+                                <div class="flex items-center mb-3">
+                                    <div class="w-10 h-10 bg-gray-300 rounded-full mr-3"></div>
+                                    <div>
+                                        <div class="font-semibold">David Kim</div>
+                                        <div class="rating-stars text-sm">★★★★☆</div>
+                                    </div>
+                                </div>
+                                <p class="text-gray-600 mb-2">
+                                    "Great project overall. The API integration was smooth and the accuracy metrics are as advertised."
+                                </p>
+                                <div class="text-sm text-gray-500">Purchased 3 weeks ago</div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-xl font-semibold mb-4" style="color: var(--deep-charcoal);">Write a Review</h4>
+                            <div class="bg-gray-50 rounded-lg p-6">
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium mb-2">Rating</label>
+                                    <div class="rating-stars text-2xl cursor-pointer" id="rating-input">
+                                        ☆☆☆☆☆
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium mb-2">Review Title</label>
+                                    <input type="text" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="Summarize your experience">
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium mb-2">Your Review</label>
+                                    <textarea class="w-full border border-gray-300 rounded-lg px-3 py-2 h-24" placeholder="Share your experience with this project"></textarea>
+                                </div>
+                                <button class="btn-primary w-full" onclick="submitReview()">Submit Review</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Related Projects -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4 fade-in" style="color: var(--deep-charcoal);">Related Projects</h2>
+                <p class="text-gray-600 fade-in">You might also be interested in these similar projects</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="related-project fade-in">
+                    <img src="https://kimi-web-img.moonshot.cn/img/cms.boardmix.com/3f16b135e9c8d8c520e6b87fc0381b7285fa48b6.png" alt="Blockchain Voting" class="w-full h-32 object-cover">
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-2">Blockchain Voting Application</h3>
+                        <div class="rating-stars text-sm mb-2">★★★★☆</div>
+                        <div class="font-bold text-sage-green">$189</div>
+                    </div>
+                </div>
+                
+                <div class="related-project fade-in">
+                    <img src="https://kimi-web-img.moonshot.cn/img/cms.boardmix.com/491d8d783a76473e34670d3f6e5d53505f7226a8.png" alt="Computer Vision" class="w-full h-32 object-cover">
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-2">Computer Vision Object Detection</h3>
+                        <div class="rating-stars text-sm mb-2">★★★★★</div>
+                        <div class="font-bold text-sage-green">$219</div>
+                    </div>
+                </div>
+                
+                <div class="related-project fade-in">
+                    <img src="https://kimi-web-img.moonshot.cn/img/images.edrawmax.com/b457ad74cd8cee52412be4eecf7dcb2ad6e5e23c.jpg" alt="Data Analytics" class="w-full h-32 object-cover">
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-2">Data Analytics Dashboard</h3>
+                        <div class="rating-stars text-sm mb-2">★★★★☆</div>
+                        <div class="font-bold text-sage-green">$179</div>
+                    </div>
+                </div>
+                
+                <div class="related-project fade-in">
+                    <img src="https://kimi-web-img.moonshot.cn/img/images.clickittech.com/a262c750335823dd01bfa2f5764358e7018d7d3a.jpg" alt="NLP Chatbot" class="w-full h-32 object-cover">
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-2">Natural Language Processing Chatbot</h3>
+                        <div class="rating-stars text-sm mb-2">★★★★★</div>
+                        <div class="font-bold text-sage-green">$199</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat Container -->
+    <div class="chat-container" id="chat-container">
+        <div class="chat-header">
+            <div class="flex items-center">
+                <div class="w-8 h-8 bg-gray-300 rounded-full mr-3"></div>
+                <div>
+                    <div class="font-semibold">Dr. Sarah Chen</div>
+                    <div class="text-sm opacity-80">Usually responds within 2 hours</div>
+                </div>
+            </div>
+            <button onclick="closeChat()" class="text-white hover:text-gray-200">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="chat-body" id="chat-messages">
+            <div class="mb-4">
+                <div class="bg-gray-100 rounded-lg p-3 inline-block">
+                    <p class="text-sm">Hello! I'm interested in your sentiment analysis project. Could you provide more details about the accuracy metrics?</p>
+                </div>
+                <div class="text-xs text-gray-500 mt-1">You • 2 minutes ago</div>
+            </div>
+            <div class="mb-4 text-right">
+                <div class="bg-sage-green text-white rounded-lg p-3 inline-block">
+                    <p class="text-sm">Hi! The model achieves 95% accuracy on test datasets. It uses ensemble methods combining multiple algorithms. Would you like to see the performance charts?</p>
+                </div>
+                <div class="text-xs text-gray-500 mt-1">Dr. Sarah Chen • 1 minute ago</div>
+            </div>
+        </div>
+        <input type="text" class="chat-input" placeholder="Type your message..." id="chat-input" onkeypress="handleChatInput(event)">
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="text-2xl font-bold mb-4">AcademicExchange</div>
+                <p class="text-gray-400 mb-8">Empowering academic excellence through knowledge sharing</p>
+                <div class="text-gray-500 text-sm">
+                    © 2024 AcademicExchange. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            // Initialize scroll animations
+            initializeScrollAnimations();
+            
+            // Initialize tab functionality
+            initializeTabs();
+            
+            // Initialize purchase options
+            initializePurchaseOptions();
+            
+            // Initialize rating input
+            initializeRatingInput();
+            
+            console.log('Project detail page initialized');
+        }
+
+        // Scroll animations
+        function initializeScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.fade-in').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // Tab functionality
+        function initializeTabs() {
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Remove active class from all buttons and contents
+                    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                    
+                    // Add active class to clicked button and corresponding content
+                    this.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+        }
+
+        // Purchase options
+        function initializePurchaseOptions() {
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+        }
+
+        // Rating input
+        function initializeRatingInput() {
+            const ratingInput = document.getElementById('rating-input');
+            if (ratingInput) {
+                ratingInput.addEventListener('click', function(e) {
+                    const rect = this.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const width = rect.width;
+                    const rating = Math.ceil((x / width) * 5);
+                    
+                    let stars = '';
+                    for (let i = 1; i <= 5; i++) {
+                        stars += i <= rating ? '★' : '☆';
+                    }
+                    this.textContent = stars;
+                });
+            }
+        }
+
+        // Project actions
+        function purchaseProject() {
+            const selectedOption = document.querySelector('.option-card.selected').getAttribute('data-option');
+            console.log(`Purchasing project with option: ${selectedOption}`);
+            
+            // Show loading state
+            const button = event.target;
+            const originalText = button.innerHTML;
+            button.innerHTML = '<svg class="w-5 h-5 inline mr-2 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>Processing...';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.disabled = false;
+                alert('Purchase successful! You now have access to the project files.');
+            }, 2000);
+        }
+
+        function addToCart() {
+            console.log('Adding project to cart');
+            
+            // Show success animation
+            const button = event.target;
+            const originalText = button.innerHTML;
+            button.innerHTML = '<svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Added to Cart!';
+            button.style.background = '#10b981';
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.style.background = '';
+            }, 2000);
+        }
+
+        function openDemo() {
+            alert('Live demo would open in a new tab. This is a demonstration of the demo functionality.');
+        }
+
+        function downloadDocumentation() {
+            alert('Documentation download would begin. This is a demonstration of the download functionality.');
+        }
+
+        function submitReview() {
+            alert('Review submitted successfully! Thank you for your feedback.');
+        }
+
+        // Chat functionality
+        function openChat() {
+            document.getElementById('chat-container').classList.add('visible');
+        }
+
+        function closeChat() {
+            document.getElementById('chat-container').classList.remove('visible');
+        }
+
+        function handleChatInput(event) {
+            if (event.key === 'Enter') {
+                const input = event.target;
+                const message = input.value.trim();
+                
+                if (message) {
+                    addChatMessage(message, 'user');
+                    input.value = '';
+                    
+                    // Simulate seller response
+                    setTimeout(() => {
+                        addChatMessage('Thanks for your message! I\'ll get back to you soon.', 'seller');
+                    }, 1000);
+                }
+            }
+        }
+
+        function addChatMessage(message, sender) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'mb-4';
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="bg-gray-100 rounded-lg p-3 inline-block">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1">You • Just now</div>
+                `;
+            } else {
+                messageDiv.className += ' text-right';
+                messageDiv.innerHTML = `
+                    <div class="bg-sage-green text-white rounded-lg p-3 inline-block">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1">Dr. Sarah Chen • Just now</div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Initialize page
+        initializePage();
+    </script>
+</body>
+</html>

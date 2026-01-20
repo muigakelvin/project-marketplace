@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AcademicExchange - Graduation Project Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-charcoal: #2C3E50;
+            --warm-ivory: #FDF6E3;
+            --sage-green: #7D8471;
+            --muted-gold: #B8860B;
+            --soft-blue: #5D737E;
+            --warm-gray: #8B8680;
+            --cream-white: #FFFEF7;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--warm-ivory) 0%, #F8F4E9 100%);
+            color: var(--deep-charcoal);
+            line-height: 1.6;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(125, 132, 113, 0.1) 0%, rgba(93, 115, 126, 0.1) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('resources/hero-marketplace.jpg') center/cover;
+            opacity: 0.3;
+            z-index: -1;
+        }
+        
+        .project-card {
+            background: var(--cream-white);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .project-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(44, 62, 80, 0.15);
+        }
+        
+        .project-card img {
+            transition: transform 0.3s ease;
+        }
+        
+        .project-card:hover img {
+            transform: scale(1.02);
+        }
+        
+        .btn-primary {
+            background: var(--sage-green);
+            color: var(--cream-white);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            background: #6B7561;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(125, 132, 113, 0.3);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--sage-green);
+            border: 2px solid var(--sage-green);
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--sage-green);
+            color: var(--cream-white);
+        }
+        
+        .filter-chip {
+            background: var(--cream-white);
+            color: var(--deep-charcoal);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--warm-gray);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-chip.active {
+            background: var(--sage-green);
+            color: var(--cream-white);
+            border-color: var(--sage-green);
+        }
+        
+        .stats-counter {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--sage-green);
+        }
+        
+        .testimonial-card {
+            background: var(--cream-white);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.1);
+            margin: 0 16px;
+        }
+        
+        .search-container {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 16px 48px 16px 20px;
+            border: 2px solid var(--warm-gray);
+            border-radius: 12px;
+            font-size: 16px;
+            background: var(--cream-white);
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--sage-green);
+            box-shadow: 0 0 0 3px rgba(125, 132, 113, 0.1);
+        }
+        
+        .search-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--sage-green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            background: #6B7561;
+        }
+        
+        .discipline-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .cs-badge { background: rgba(93, 115, 126, 0.1); color: var(--soft-blue); }
+        .ee-badge { background: rgba(184, 134, 11, 0.1); color: var(--muted-gold); }
+        .me-badge { background: rgba(125, 132, 113, 0.1); color: var(--sage-green); }
+        .ba-badge { background: rgba(139, 134, 128, 0.1); color: var(--warm-gray); }
+        
+        .price-tag {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--sage-green);
+        }
+        
+        .rating-stars {
+            color: var(--muted-gold);
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+        
+        .stagger-delay-1 { transition-delay: 0.1s; }
+        .stagger-delay-2 { transition-delay: 0.2s; }
+        .stagger-delay-3 { transition-delay: 0.3s; }
+        .stagger-delay-4 { transition-delay: 0.4s; }
+        
+        .floating-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .nav-link {
+            position: relative;
+            color: var(--deep-charcoal);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--sage-green);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--sage-green);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        
+        .nav-link:hover::after {
+            width: 80%;
+        }
+        
+        .comparison-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--cream-white);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 8px 24px rgba(44, 62, 80, 0.15);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .comparison-panel.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="bg-white/90 backdrop-blur-sm fixed w-full top-0 z-50 border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="text-2xl font-bold text-sage-green" style="color: var(--sage-green);">
+                        AcademicExchange
+                    </div>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="#" class="nav-link">Browse</a>
+                        <a href="#" class="nav-link">Categories</a>
+                        <a href="#" class="nav-link">How It Works</a>
+                        <a href="#" class="nav-link">About</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="btn-secondary">Sign In</button>
+                    <button class="btn-primary">Get Started</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg pt-24 pb-16 relative">
+        <div class="floating-particles" id="particles-container"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-12">
+                <h1 class="text-5xl md:text-6xl font-bold mb-6 fade-in" style="color: var(--deep-charcoal);">
+                    Exchange Knowledge.
+                    <span style="color: var(--sage-green);">Build Futures.</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto fade-in stagger-delay-1">
+                    The premier marketplace for academic excellence. Buy and sell graduation projects across all disciplines with confidence and security.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center fade-in stagger-delay-2">
+                    <button class="btn-primary text-lg px-8 py-4">Explore Projects</button>
+                    <button class="btn-secondary text-lg px-8 py-4">Sell Your Project</button>
+                </div>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="search-container fade-in stagger-delay-3">
+                <input type="text" class="search-input" placeholder="Search for projects, topics, or keywords..." id="search-input">
+                <button class="search-btn" onclick="performSearch()">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div class="fade-in">
+                    <div class="stats-counter" data-target="2500">0</div>
+                    <p class="text-gray-600 font-medium">Projects Available</p>
+                </div>
+                <div class="fade-in stagger-delay-1">
+                    <div class="stats-counter" data-target="1200">0</div>
+                    <p class="text-gray-600 font-medium">Verified Sellers</p>
+                </div>
+                <div class="fade-in stagger-delay-2">
+                    <div class="stats-counter" data-target="15000">0</div>
+                    <p class="text-gray-600 font-medium">Happy Buyers</p>
+                </div>
+                <div class="fade-in stagger-delay-3">
+                    <div class="stats-counter" data-target="98">0</div>
+                    <p class="text-gray-600 font-medium">Satisfaction Rate</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Projects -->
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold mb-4 fade-in" style="color: var(--deep-charcoal);">Featured Projects</h2>
+                <p class="text-xl text-gray-600 fade-in stagger-delay-1">Discover exceptional graduation projects from top students worldwide</p>
+            </div>
+            
+            <!-- Filter Chips -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12 fade-in stagger-delay-2">
+                <button class="filter-chip active" data-category="all">All Projects</button>
+                <button class="filter-chip" data-category="cs">Computer Science</button>
+                <button class="filter-chip" data-category="ee">Electronic Engineering</button>
+                <button class="filter-chip" data-category="me">Mechanical Engineering</button>
+                <button class="filter-chip" data-category="ba">Business</button>
+            </div>
+            
+            <!-- Projects Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8" id="projects-grid">
+                <!-- Project cards will be dynamically generated -->
+            </div>
+            
+            <div class="text-center mt-12">
+                <button class="btn-secondary" onclick="loadMoreProjects()">Load More Projects</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 fade-in" style="color: var(--deep-charcoal);">How It Works</h2>
+                <p class="text-xl text-gray-600 fade-in stagger-delay-1">Simple steps to academic success</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div class="text-center fade-in stagger-delay-1">
+                    <div class="w-16 h-16 mx-auto mb-6 rounded-full flex items-center justify-center text-2xl font-bold text-white" style="background: var(--sage-green);">1</div>
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--deep-charcoal);">Browse & Discover</h3>
+                    <p class="text-gray-600">Explore thousands of verified graduation projects across all academic disciplines with advanced search and filtering.</p>
+                </div>
+                <div class="text-center fade-in stagger-delay-2">
+                    <div class="w-16 h-16 mx-auto mb-6 rounded-full flex items-center justify-center text-2xl font-bold text-white" style="background: var(--sage-green);">2</div>
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--deep-charcoal);">Purchase Securely</h3>
+                    <p class="text-gray-600">Buy with confidence using our secure payment system with multiple payment options and buyer protection.</p>
+                </div>
+                <div class="text-center fade-in stagger-delay-3">
+                    <div class="w-16 h-16 mx-auto mb-6 rounded-full flex items-center justify-center text-2xl font-bold text-white" style="background: var(--sage-green);">3</div>
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--deep-charcoal);">Access & Learn</h3>
+                    <p class="text-gray-600">Instant access to complete project files, documentation, and source code with lifetime downloads.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 fade-in" style="color: var(--deep-charcoal);">What Our Users Say</h2>
+                <p class="text-xl text-gray-600 fade-in stagger-delay-1">Success stories from students and professionals</p>
+            </div>
+            
+            <div class="splide" id="testimonials-slider">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="testimonial-card">
+                                <div class="flex items-center mb-6">
+                                    <div class="w-12 h-12 bg-gray-300 rounded-full mr-4"></div>
+                                    <div>
+                                        <h4 class="font-semibold">Sarah Chen</h4>
+                                        <p class="text-gray-600">Computer Science Graduate</p>
+                                    </div>
+                                </div>
+                                <p class="text-gray-700 mb-4">"AcademicExchange helped me find an amazing machine learning project that became the foundation of my thesis. The quality and documentation were exceptional!"</p>
+                                <div class="rating-stars">★★★★★</div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="testimonial-card">
+                                <div class="flex items-center mb-6">
+                                    <div class="w-12 h-12 bg-gray-300 rounded-full mr-4"></div>
+                                    <div>
+                                        <h4 class="font-semibold">Marcus Johnson</h4>
+                                        <p class="text-gray-600">Engineering Student</p>
+                                    </div>
+                                </div>
+                                <p class="text-gray-700 mb-4">"I was able to sell my IoT project and earn money while helping other students. The platform is secure and the community is fantastic."</p>
+                                <div class="rating-stars">★★★★★</div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="testimonial-card">
+                                <div class="flex items-center mb-6">
+                                    <div class="w-12 h-12 bg-gray-300 rounded-full mr-4"></div>
+                                    <div>
+                                        <h4 class="font-semibold">Priya Patel</h4>
+                                        <p class="text-gray-600">Business Major</p>
+                                    </div>
+                                </div>
+                                <p class="text-gray-700 mb-4">"The business analytics project I purchased saved me months of research time. Highly recommend for anyone looking to accelerate their studies."</p>
+                                <div class="rating-stars">★★★★★</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="text-2xl font-bold mb-4">AcademicExchange</div>
+                <p class="text-gray-400 mb-8">Empowering academic excellence through knowledge sharing</p>
+                <div class="text-gray-500 text-sm">
+                    © 2024 AcademicExchange. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Comparison Panel -->
+    <div class="comparison-panel" id="comparison-panel">
+        <div class="flex items-center justify-between mb-3">
+            <span class="font-semibold">Compare Projects</span>
+            <button onclick="clearComparison()" class="text-gray-500 hover:text-gray-700">Clear</button>
+        </div>
+        <div id="comparison-items">
+            <!-- Comparison items will be added here -->
+        </div>
+        <button class="btn-primary w-full mt-3" onclick="openComparison()">Compare</button>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
